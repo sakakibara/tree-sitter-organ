@@ -15,7 +15,7 @@
 #
 # The default build needs only a C compiler: parser.c and the tree_sitter
 # headers are committed.  `make generate` (maintainers, after a grammar.js
-# edit) is the only target that needs Node + pnpm/npm for tree-sitter-cli.
+# edit) is the only target that needs Node + pnpm for tree-sitter-cli.
 
 .PHONY: build generate check-generated install clean test check-c prepass spec-check test-spec test-crlf test-bare-cr test-no-error _freshness
 
@@ -68,7 +68,7 @@ $(ORG_SO): $(ORG_SO_SOURCES) $(ORG_SO_HEADERS) | $(BUILD_DIR)
 # This target is maintainer-only: run it after editing grammar.js and commit
 # the regenerated files.  It is deliberately NOT a prerequisite of the build
 # -- otherwise a missing node_modules/ (every fresh clone) would drag the
-# whole npm toolchain into a build that only needs a C compiler.
+# whole Node toolchain into a build that only needs a C compiler.
 generate: node_modules/.bin/tree-sitter
 	./node_modules/.bin/tree-sitter generate
 
@@ -78,14 +78,8 @@ generate: node_modules/.bin/tree-sitter
 check-generated: generate
 	git diff --exit-code -- src/parser.c src/grammar.json src/node-types.json src/tree_sitter
 
-# `pnpm install` is preferred (matches the lockfile); fall back to npm if pnpm
-# isn't available so contributors without pnpm can still build.
 node_modules/.bin/tree-sitter:
-	@if command -v pnpm >/dev/null 2>&1; then \
-		pnpm install --silent; \
-	else \
-		npm install --silent; \
-	fi
+	pnpm install --frozen-lockfile --silent
 
 PREPASS_SOURCES = src/prepass.c src/prepass_index.c src/interval_tree.c \
                   src/prepass_scalar.c src/prepass_simd.c
