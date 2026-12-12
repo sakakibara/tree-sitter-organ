@@ -70,7 +70,7 @@ $(ORG_SO): $(ORG_SO_SOURCES) $(ORG_SO_HEADERS) | $(BUILD_DIR)
 # -- otherwise a missing node_modules/ (every fresh clone) would drag the
 # whole Node toolchain into a build that only needs a C compiler.
 generate: node_modules/.bin/tree-sitter
-	./node_modules/.bin/tree-sitter generate
+	./node_modules/.bin/tree-sitter generate --abi 14
 
 # CI guard: regenerating from grammar.js must reproduce the committed
 # sources byte-for-byte.  Fails the build if they have drifted, catching a
